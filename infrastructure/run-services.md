@@ -1,11 +1,11 @@
 # How to bring GeoMind services up and down (2026-11-02)
 
 Repos sit side by side (laptop: ~/geomind-spe-hackathon-2026/; Mac: ~/Desktop/geomind-spe-geohackathon-2026/):
-backend, frontend, infrastructure, gemini, geomind. Never commit any `.env` file.
+backend, frontend, docker-compose, gemini, geomind. Never commit any `.env` file.
 
 ## Where the settings live
-- infrastructure/<service>/.env  (one per shared service: traefik, cloudflared, postgres, redis, minio). Copy from that folder's .env.example. No .env at the infrastructure root.
-- backend/.env.production   server deploy (backend/compose.yml reads it). Passwords match the infrastructure services. backend/.env stays for the test suite only.
+- docker-compose/<service>/.env  (one per shared service: traefik, cloudflared, postgres, redis, minio). Copy from that folder's .env.example. No .env at the infrastructure root.
+- backend/.env.production   server deploy (backend/compose.yml reads it). Passwords match the docker-compose services. backend/.env stays for the test suite only.
 - backend/.env.dev   local dev only (scripts/stack-up.sh generates it from .env.dev.example).
 - frontend/.env.production   committed; VITE_API_URL=https://api.geomind.team/api/v1, read only by `vite build`.
 
@@ -25,7 +25,7 @@ docker network inspect traefik >/dev/null 2>&1 || docker network create traefik
 docker network inspect geomind >/dev/null 2>&1 || docker network create geomind
 
 # each shared service, from its own folder
-cd infrastructure/traefik     && docker compose up -d
+cd docker-compose/traefik     && docker compose up -d
 cd ../cloudflared             && docker compose up -d
 cd ../postgres                && docker compose up -d   # same for redis, minio
 
@@ -41,8 +41,8 @@ Cloudflare Tunnel routes point to https://geomind-traefik:443 (Origin Server Nam
 
 ## Rules
 - Never run `docker compose down -v` without Sahand's OK (it deletes that service's data).
-- Add nothing about backend or frontend to infrastructure; each repo runs from its own folder.
-- The old infrastructure root compose.yml / .env.example are gone; commands that used them are outdated.
+- Add nothing about backend or frontend to docker-compose; each repo runs from its own folder.
+- The old docker-compose root compose.yml / .env.example are gone; commands that used them are outdated.
 - If docker gives a permission error on the laptop, run it as `sg docker -c "..."`.
 - Local dev containers `geomind-dev-*` (backend/compose.services.yml) are separate from the server deploy; do not mix them.
 - Only Traefik publishes host ports (80/443); never add host ports to production containers (dev uses 5432/6379/9000-9001/8000/5173 on the laptop).
